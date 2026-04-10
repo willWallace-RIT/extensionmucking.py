@@ -1,0 +1,22 @@
+if __name__ == "__main__":
+
+    bf_code = "+++++[>++++<-]>."
+
+    ext_map = {
+        "+": [".inc", ".add"],
+        "-": [".dec"],
+        ">": [".mvR", ".right"],
+        "<": [".mvL"],
+        ".": [".out"],
+        ",": [".in"],
+        "[": [".loop"],
+        "]": [".end"]
+    }
+
+    program = transform(bf_code, ext_map)
+
+    print("Generated Program:\n")
+    print(program)
+
+    print("\nOutput:")
+    print(run(program, ext_map))

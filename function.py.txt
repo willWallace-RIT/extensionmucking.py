@@ -1,0 +1,66 @@
+def build_reverse_map(ext_map):
+    reverse = {}
+    for bf_op, exts in ext_map.items():
+        for e in exts:
+            reverse[e] = bf_op
+    return reverse
+
+
+def run(program, ext_map, input_stream=""):
+    reverse = build_reverse_map(ext_map)
+    tokens = program.split()
+
+    # Convert extensions → BF
+    bf_code = []
+    for t in tokens:
+        if t not in reverse:
+            raise ValueError(f"Unknown extension: {t}")
+        bf_code.append(reverse[t])
+
+    bf_code = "".join(bf_code)
+
+    # Standard BF interpreter
+    tape = [0] * 30000
+    ptr = 0
+    pc = 0
+    input_ptr = 0
+    output = ""
+
+    # loop matching
+    loop_map = {}
+    stack = []
+    for i, c in enumerate(bf_code):
+        if c == '[':
+            stack.append(i)
+        elif c == ']':
+            j = stack.pop()
+            loop_map[i] = j
+            loop_map[j] = i
+
+    while pc < len(bf_code):
+        c = bf_code[pc]
+
+        if c == '+':
+            tape[ptr] = (tape[ptr] + 1) % 256
+        elif c == '-':
+            tape[ptr] = (tape[ptr] - 1) % 256
+        elif c == '>':
+            ptr += 1
+        elif c == '<':
+            ptr -= 1
+        elif c == '.':
+            output += chr(tape[ptr])
+        elif c == ',':
+            if input_ptr < len(input_stream):
+                tape[ptr] = ord(input_stream[input_ptr])
+                input_ptr += 1
+        elif c == '[':
+            if tape[ptr] == 0:
+                pc = loop_map[pc]
+        elif c == ']':
+            if tape[ptr] != 0:
+                pc = loop_map[pc]
+
+        pc += 1
+
+    return output

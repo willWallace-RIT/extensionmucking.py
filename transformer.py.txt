@@ -1,0 +1,30 @@
+import random
+
+def collapse_runs(code):
+    result = []
+    i = 0
+    while i < len(code):
+        if code[i] in ['+', '-', '>', '<']:
+            char = code[i]
+            count = 1
+            while i + 1 < len(code) and code[i + 1] == char:
+                count += 1
+                i += 1
+            result.append((char, count))
+        else:
+            result.append((code[i], 1))
+        i += 1
+    return result
+
+
+def transform(bf_code, ext_map):
+    collapsed = collapse_runs(bf_code)
+    tokens = []
+
+    for op, count in collapsed:
+        aliases = ext_map[op]
+
+        for _ in range(count):
+            tokens.append(random.choice(aliases))
+
+    return " ".join(tokens)
